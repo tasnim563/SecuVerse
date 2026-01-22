@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSecuVerse | Defensive Security 2026</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #111111;
+            --text-cyan: #0ff;
+            --text-light: #eee;
+            --accent-pink: #f0f;
+            --accent-pink-hover: #ff66ff;
+            --border-glow: 0 0 10px var(--accent-pink);
+            --cyan-glow: 0 0 15px var(--text-cyan);
+            --success-green: #0f0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'VT323', monospace;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Pixelated security grid background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(17, 17, 17, 0.9), rgba(17, 17, 17, 0.9)),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%2300ffff' fill-opacity='0.05' fill-rule='evenodd'%3E%3Cpath d='M0 0h40v40H0V0zm20 20h20v20H20V20zm0-20h20v20H20V0zM0 20h20v20H0V20z'/%3E%3C/g%3E%3C/svg%3E");
+            z-index: -1;
+        }
+
+        /* Scanning line animation */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--text-cyan), transparent);
+            box-shadow: 0 0 10px var(--text-cyan);
+            z-index: 999;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0.7; }
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            border-bottom: 3px solid var(--text-cyan);
+            box-shadow: var(--border-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .title-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--text-cyan);
+            font-size: 3rem;
+            margin-bottom: 15px;
+            text-shadow: var(--cyan-glow);
+            letter-spacing: 2px;
+            position: relative;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: var(--accent-pink);
+            box-shadow: 0 0 10px var(--accent-pink);
+        }
+
+        .tagline {
+            font-size: 1.5rem;
+            color: var(--text-light);
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .year-badge {
+            display: inline-block;
+            background: var(--accent-pink);
+            color: var(--bg-dark);
+            padding: 5px 15px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            border-radius: 0;
+            position: relative;
+            box-shadow: 0 0 10px var(--accent-pink);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .nav-btn {
+            background-color: transparent;
+            color: var(--text-cyan);
+            border: 2px solid var(--text-cyan);
+            padding: 12px 24px;
+            font-family: 'VT323', monospace;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--text-cyan);
+            color: var(--bg-dark);
+            box-shadow: var(--border-glow);
+            transform: translateY(-3px);
+        }
+
+        .nav-btn::before {
+            content: '>>';
+            position: absolute;
+            left: -30px;
+            transition: left 0.3s;
+            color: var(--accent-pink);
+        }
+
+        .nav-btn:hover::before {
+            left: 10px;
+        }
+
+        /* Main Content */
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+
+        main {
+            flex: 3;
+            min-width: 300px;
+        }
+
+        aside {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        /* Article Cards */
+        .article-card {
+            background-color: rgba(20, 20, 30, 0.8);
+            border: 2px solid var(--text-cyan);
+            margin-bottom: 30px;
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .article-card:hover {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 20px rgba(240, 0, 240, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .article-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--accent-pink);
+            transform: scaleY(0);
+            transition: transform 0.3s;
+        }
+
+        .article-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .defense-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--accent-pink);
+            color: var(--bg-dark);
+            padding: 5px 10px;
+            font-size: 0.9rem;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        h2 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--text-cyan);
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            padding-right: 100px;
+        }
+
+        .article-meta {
+            color: var(--accent-pink);
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .article-meta i {
+            margin-right: 5px;
+        }
+
+        .article-content {
+            font-size: 1.3rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .read-more {
+            display: inline-block;
+            background-color: transparent;
+            color: var(--accent-pink);
+            border: 1px solid var(--accent-pink);
+            padding: 8px 16px;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .read-more:hover {
+            background-color: var(--accent-pink);
+            color: var(--bg-dark);
+            box-shadow: var(--border-glow);
+        }
+
+        /* RESOURCES SECTION */
+        .resources-section {
+            margin: 50px 0;
+            padding: 30px;
+            background: rgba(20, 20, 30, 0.8);
+            border: 2px solid var(--text-cyan);
+            position: relative;
+        }
+
+        .resources-section::before {
+            content: 'RESOURCES';
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            background: var(--accent-pink);
+            color: var(--bg-dark);
+            padding: 5px 15px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1rem;
+            box-shadow: 0 0 10px var(--accent-pink);
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .resource-card {
+            background: rgba(30, 30, 40, 0.9);
+            border: 2px solid var(--text-cyan);
+            padding: 25px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .resource-card:hover {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 20px rgba(240, 0, 240, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .resource-card.featured {
+            border: 2px solid var(--success-green);
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .resource-card.featured::before {
+            content: 'FEATURED';
+            position: absolute;
+            top: -12px;
+            right: 20px;
+            background: var(--success-green);
+            color: var(--bg-dark);
+            padding: 3px 10px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8rem;
+        }
+
+        .resource-icon {
+            font-size: 2.5rem;
+            color: var(--text-cyan);
+            margin-bottom: 15px;
+        }
+
+        .resource-title {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--text-cyan);
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .resource-desc {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .resource-link {
+            display: inline-block;
+            background: var(--accent-pink);
+            color: var(--bg-dark);
+            padding: 8px 16px;
+            text-decoration: none;
+            font-family: 'VT323', monospace;
+            font-size: 1.3rem;
+            transition: all 0.3s;
+            border: 1px solid var(--accent-pink);
+        }
+
+        .resource-link:hover {
+            background: transparent;
+            color: var(--accent-pink);
+            box-shadow: var(--border-glow);
+        }
+
+        .resource-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 1.1rem;
+            color: var(--accent-pink);
+        }
+
+        /* Sidebar */
+        .sidebar-widget {
+            background-color: rgba(20, 20, 30, 0.8);
+            border: 2px solid var(--text-cyan);
+            padding: 20px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        h3 {
+            font-family: 'Press Start 2P', cursive;
+            color: var(--text-cyan);
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-pink);
+            padding-bottom: 8px;
+        }
+
+        .category-list, .recent-posts {
+            list-style-type: none;
+        }
+
+        .category-list li, .recent-posts li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+            font-size: 1.3rem;
+        }
+
+        .category-list li::before, .recent-posts li::before {
+            content: '[>]';
+            color: var(--accent-pink);
+            position: absolute;
+            left: 0;
+        }
+
+        .category-list a, .recent-posts a {
+            color: var(--text-light);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .category-list a:hover, .recent-posts a:hover {
+            color: var(--accent-pink);
+        }
+
+        .soc-monitor {
+            background-color: #000;
+            border: 2px solid var(--text-cyan);
+            padding: 15px;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            min-height: 250px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .monitor-header {
+            color: var(--accent-pink);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+        }
+
+        .alert-indicator {
+            color: #ff5555;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; }
+            50% { opacity: 1; }
+            100% { opacity: 0.7; }
+        }
+
+        .log-line {
+            margin-bottom: 8px;
+            opacity: 0;
+            animation: typewriter 0.05s forwards;
+            font-family: 'VT323', monospace;
+        }
+
+        .log-line.security { color: #ff5555; }
+        .log-line.warning { color: #ffff55; }
+        .log-line.info { color: #55ff55; }
+        .log-line.network { color: #5555ff; }
+
+        @keyframes typewriter {
+            to { opacity: 1; }
+        }
+
+        .monitor-input {
+            color: var(--text-cyan);
+            margin-top: 10px;
+        }
+
+        .blinking-cursor {
+            animation: blink 1s infinite;
+            color: var(--text-cyan);
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* SIEM Visualization */
+        .siem-viz {
+            height: 100px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #333;
+        }
+
+        .viz-node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--text-cyan);
+            box-shadow: 0 0 8px var(--text-cyan);
+        }
+
+        .viz-connection {
+            position: absolute;
+            height: 1px;
+            background: rgba(0, 255, 255, 0.3);
+            transform-origin: 0 0;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 3px solid var(--text-cyan);
+            font-size: 1.2rem;
+            color: var(--text-light);
+            position: relative;
+        }
+
+        .soc-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            background: rgba(0, 30, 0, 0.7);
+            border: 1px solid #0f0;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            background: #0f0;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #0f0;
+            animation: pulse 2s infinite;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .social-links a {
+            color: var(--text-cyan);
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--accent-pink);
+            transform: translateY(-5px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            h2 {
+                padding-right: 0;
+                font-size: 1.5rem;
+            }
+            
+            .nav-btn {
+                font-size: 1.2rem;
+                padding: 10px 15px;
+            }
+            
+            .article-card, .sidebar-widget, .resources-section {
+                padding: 15px;
+            }
+            
+            .defense-badge {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 10px;
+                display: inline-block;
+            }
+            
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Pixel Art Elements */
+        .pixel-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+        }
+
+        .corner-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 3px solid var(--accent-pink);
+            border-left: 3px solid var(--accent-pink);
+        }
+
+        .corner-tr {
+            top: 10px;
+            right: 10px;
+            border-top: 3px solid var(--accent-pink);
+            border-right: 3px solid var(--accent-pink);
+        }
+
+        .corner-bl {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 3px solid var(--accent-pink);
+            border-left: 3px solid var(--accent-pink);
+        }
+
+        .corner-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 3px solid var(--accent-pink);
+            border-right: 3px solid var(--accent-pink);
+        }
+
+        /* Glitch effect for header */
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before, .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 var(--accent-pink);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 var(--text-cyan);
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            5% { clip: rect(112px, 9999px, 76px, 0); }
+            10% { clip: rect(85px, 9999px, 77px, 0); }
+            15% { clip: rect(91px, 9999px, 98px, 0); }
+            20% { clip: rect(30px, 9999px, 73px, 0); }
+            25% { clip: rect(90px, 9999px, 69px, 0); }
+            30% { clip: rect(53px, 9999px, 62px, 0); }
+            35% { clip: rect(111px, 9999px, 79px, 0); }
+            40% { clip: rect(25px, 9999px, 66px, 0); }
+            45% { clip: rect(76px, 9999px, 88px, 0); }
+            50% { clip: rect(42px, 9999px, 64px, 0); }
+            55% { clip: rect(65px, 9999px, 85px, 0); }
+            60% { clip: rect(38px, 9999px, 51px, 0); }
+            65% { clip: rect(14px, 9999px, 24px, 0); }
+            70% { clip: rect(65px, 9999px, 57px, 0); }
+            75% { clip: rect(71px, 9999px, 99px, 0); }
+            80% { clip: rect(20px, 9999px, 59px, 0); }
+            85% { clip: rect(70px, 9999px, 84px, 0); }
+            90% { clip: rect(47px, 9999px, 97px, 0); }
+            95% { clip: rect(86px, 9999px, 58px, 0); }
+            100% { clip: rect(82px, 9999px, 78px, 0); }
+        }
+
+        /* Defense Grid Animation */
+        .defense-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .grid-line {
+            position: absolute;
+            background: var(--text-cyan);
+            opacity: 0.1;
+        }
+
+        .grid-line.horizontal {
+            width: 100%;
+            height: 1px;
+        }
+
+        .grid-line.vertical {
+            height: 100%;
+            width: 1px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Scanning line -->
+    <div class="scan-line"></div>
+    
+    <!-- Defense grid -->
+    <div class="defense-grid" id="defenseGrid"></div>
+    
+    <!-- Pixel corners for decoration -->
+    <div class="pixel-corner corner-tl"></div>
+    <div class="pixel-corner corner-tr"></div>
+    <div class="pixel-corner corner-bl"></div>
+    <div class="pixel-corner corner-br"></div>
+
+    <header>
+        <div class="title-container">
+            <h1 class="glitch" data-text="SecuVerse SOC">SecuVerse SOC</h1>
+            <p class="tagline">Defensive Security & Threat Intelligence - 2026 Edition</p>
+            <div class="year-badge">2026 DEFENSE EDITION</div>
+        </div>
+        
+        <nav>
+            <button class="nav-btn active" data-category="all">ALL POSTS</button>
+            <button class="nav-btn" data-category="siem">SIEM</button>
+            <button class="nav-btn" data-category="soc">SOC</button>
+            <button class="nav-btn" data-category="defense">DEFENSE</button>
+            <button class="nav-btn" data-category="resources">RESOURCES</button>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main id="articles-container">
+            <!-- Articles will be dynamically loaded here -->
+        </main>
+        
+        <aside>
+            <div class="sidebar-widget">
+                <h3>DEFENSE TOPICS</h3>
+                <ul class="category-list">
+                    <li><a href="#" data-category="siem">SIEM Solutions</a></li>
+                    <li><a href="#" data-category="soc">SOC Operations</a></li>
+                    <li><a href="#" data-category="defense">Defensive Tools</a></li>
+                    <li><a href="#" data-category="threat">Threat Hunting</a></li>
+                    <li><a href="#" data-category="resources">Security Resources</a></li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-widget">
+                <h3>RECENT ALERTS</h3>
+                <div class="soc-monitor">
+                    <div class="monitor-header">
+                        <span>SOC MONITOR</span>
+                        <span class="alert-indicator">● LIVE</span>
+                    </div>
+                    <div id="log-container">
+                        <!-- Logs will be dynamically added here -->
+                    </div>
+                    <div class="siem-viz" id="siemViz"></div>
+                    <div class="monitor-input">SOC> <span id="command-display"></span><span class="blinking-cursor">_</span></div>
+                </div>
+            </div>
+            
+            <div class="sidebar-widget">
+                <h3>TRENDING THREATS</h3>
+                <ul class="recent-posts">
+                    <li><a href="#" data-id="1">AI-Powered SIEM</a></li>
+                    <li><a href="#" data-id="2">SOAR Automation</a></li>
+                    <li><a href="#" data-id="5">EDR Evolution</a></li>
+                    <li><a href="#" data-id="6">Zero Trust SOC</a></li>
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <!-- RESOURCES SECTION -->
+    <section class="resources-section" id="resources-section">
+        <h2 style="color: var(--text-cyan); margin-bottom: 10px; text-align: center;">SECURITY RESOURCES</h2>
+        <p style="font-size: 1.4rem; text-align: center; margin-bottom: 20px;">Tools, guides, and assets for cybersecurity professionals</p>
+        
+        <div class="resource-grid" id="resource-grid">
+            <!-- Resources will be dynamically loaded here -->
+        </div>
+    </section>
+
+    <footer>
+        <div class="soc-status">
+            <div class="status-indicator"></div>
+            <span>SOC OPERATIONAL - DEFENSE ACTIVE</span>
+        </div>
+        <p>© 2026 SecuVerse by Tasnim Neffati | SECURE • MONITOR • RESPOND</p>
+        <p>For Security Operations Professionals</p>
+        <div class="social-links">
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-threatpost"></i></a>
+            <a href="#"><i class="fab fa-discord"></i></a>
+            <a href="#"><i class="fas fa-shield-alt"></i></a>
+        </div>
+    </footer>
+
+    <script>
+        // 2026 Defensive Security Articles
+        const articles = [
+            {
+                id: 1,
+                title: "AI-Powered SIEM: The 2026 Landscape",
+                category: "siem",
+                date: "2026-03-15",
+                readTime: "8 min read",
+                content: "Modern SIEM solutions now leverage AI for predictive threat detection. Learn how machine learning algorithms are transforming security operations and reducing false positives by 73%.",
+                fullContent: "The SIEM landscape in 2026 is defined by artificial intelligence integration. Modern platforms now employ machine learning models that analyze historical data to predict potential threats before they materialize. These AI-driven systems have reduced false positives by 73% compared to 2023 levels, allowing SOC analysts to focus on genuine threats. Key developments include: 1) Behavioral analytics that establish normal patterns for each user and device, 2) Natural language processing for parsing unstructured threat intelligence, 3) Automated correlation of seemingly unrelated events across hybrid environments. The leading platforms now offer predictive scoring that estimates attack likelihood based on hundreds of variables. Implementation challenges remain around data quality and model training, but the ROI for AI-enhanced SIEM is clear: faster detection, more accurate alerts, and reduced analyst burnout."
+            },
+            {
+                id: 2,
+                title: "SOAR Automation: Beyond Playbooks",
+                category: "soc",
+                date: "2026-03-10",
+                readTime: "10 min read",
+                content: "Security Orchestration, Automation and Response has evolved from simple playbooks to intelligent workflows. Discover how SOAR integrates with EDR, firewalls, and threat intel platforms.",
+                fullContent: "SOAR platforms have evolved dramatically since their playbook-focused beginnings. In 2026, they serve as the central nervous system of advanced SOC operations, integrating with over 500 security tools through standardized APIs. Modern SOAR solutions feature: 1) Adaptive playbooks that learn from analyst decisions and modify their workflows accordingly, 2) Cross-platform correlation that connects events from cloud security posture management, EDR, and network detection systems, 3) Automated threat hunting that proactively searches for IOCs across the entire infrastructure. The most significant advancement is the emergence of 'explainable automation' - systems that document their reasoning for each automated action, crucial for compliance and forensic investigations. Successful implementation requires careful mapping of existing processes before automation, with most organizations achieving 40-60% automation of Tier 1 alerts within the first year."
+            },
+            {
+                id: 3,
+                title: "Next-Gen EDR: Behavioral Analysis Dominance",
+                category: "defense",
+                date: "2026-03-05",
+                readTime: "9 min read",
+                content: "Endpoint Detection and Response solutions now focus on behavioral patterns rather than signature matching. See how this shift is catching sophisticated attacks that bypass traditional AV.",
+                fullContent: "The transition from signature-based to behavior-based endpoint protection is complete in 2026. Modern EDR solutions monitor over 1,000 behavioral indicators per endpoint, creating detailed process trees that reveal attack chains regardless of malware signatures. Key capabilities include: 1) Memory protection that detects and blocks living-off-the-land techniques, 2) Script monitoring that analyzes PowerShell, Python, and other scripting languages in real-time, 3) Cloud-native architecture that scales effortlessly across distributed workforces. The most advanced platforms now offer 'predictive containment' - automatically isolating endpoints that exhibit behaviors statistically likely to precede full compromise. Integration with SIEM and SOAR has become seamless, with many solutions offering bi-directional APIs. Training remains critical, as behavioral alerts require more contextual analysis than traditional AV alerts."
+            },
+            {
+                id: 4,
+                title: "Threat Hunting in Hybrid Environments",
+                category: "threat",
+                date: "2026-02-28",
+                readTime: "11 min read",
+                content: "With assets spread across on-prem, cloud, and edge locations, threat hunting requires new methodologies. Learn about cross-environment correlation and investigation techniques.",
+                fullContent: "Threat hunting in 2026 requires mastery of hybrid environments where data resides across on-premise data centers, multiple cloud providers, and edge locations. Effective hunters employ: 1) Unified query languages that work across Splunk, Azure Sentinel, AWS CloudTrail, and other data sources, 2) Hypothesis-driven approaches starting from threat intelligence, anomalous behavior, or compliance gaps, 3) Automated data enrichment that pulls in context from CMDBs, vulnerability scanners, and identity systems. The most successful hunting teams follow the '20% rule' - dedicating one day per week to proactive hunting separate from incident response duties. New tools like 'hunt-as-code' allow teams to version control and share hunting queries as code repositories. Cloud-native attacks require particular attention to identity and access management logs, as compromised credentials represent the primary attack vector in cloud environments."
+            },
+            {
+                id: 5,
+                title: "Zero Trust SOC Architecture",
+                category: "soc",
+                date: "2026-02-20",
+                readTime: "12 min read",
+                content: "Applying Zero Trust principles to Security Operations Centers themselves. Discover how microsegmentation and continuous verification protect SOC tools and data from compromise.",
+                fullContent: "The Zero Trust model has expanded beyond network architecture to encompass SOC tools and workflows themselves. A Zero Trust SOC implements: 1) Microsegmented access to security tools based on role, location, and device health, 2) Continuous verification of analyst identities with step-up authentication for sensitive actions, 3) Just-in-time access to investigation data that expires after use, 4) Immutable audit trails that cannot be modified even by SOC administrators. This approach protects against the growing threat of SOC tool compromise, where attackers target security systems to disable alerts and cover their tracks. Implementation requires identity-aware proxies, privileged access management systems, and careful role design. The payoff is significant - organizations report 80% faster containment when incidents do occur, as the SOC itself remains operational even during attacks."
+            },
+            {
+                id: 6,
+                title: "XDR: The Integration Revolution",
+                category: "defense",
+                date: "2026-02-15",
+                readTime: "10 min read",
+                content: "Extended Detection and Response platforms unify visibility across endpoints, networks, cloud, and email. See how XDR reduces detection time from days to minutes.",
+                fullContent: "XDR represents the convergence of multiple security technologies into unified platforms that provide correlated detection and response across endpoints, networks, cloud workloads, and email. Unlike point solutions that generate isolated alerts, XDR platforms automatically correlate events to reveal attack chains. Key benefits include: 1) Reduced mean time to detect (MTTD) from industry average of 207 days to under 24 hours, 2) Automated investigation that builds attack timelines from disparate data sources, 3) Prescriptive remediation guidance based on similar past incidents. The 2026 XDR market divides between open platforms that integrate with best-of-breed tools and closed ecosystems from single vendors. Most organizations adopt hybrid approaches, starting with core capabilities and expanding integration over time. Success metrics focus on reduction in alert volume (typically 60-80%) and increase in analyst efficiency (2-3x more incidents handled per analyst)."
+            }
+        ];
+
+        // Security Resources Data
+        const resources = [
+            {
+                id: "store-resource",
+                title: "Study guide for implementing and using Wazuh",
+                description: "Access my curated collection of defensive security tools, scripts, and resources designed for SOC analysts and threat hunters. Includes practical implementations of concepts discussed in articles.",
+                icon: "fas fa-store",
+                link: "https://store.ba9chich.com/product/a-study-guide-for-implementing-and-using-wazuh/",
+                type: "featured",
+                category: "tools",
+                
+            },
+          
+            {
+                id: "store-resource",
+                title: "Introduction to SIEM",
+                description: "Access my curated collection of defensive security tools, scripts, and resources designed for SOC analysts and threat hunters. Includes practical implementations of concepts discussed in articles.",
+                icon: "fas fa-store",
+                link: "https://store.ba9chich.com/product/introduction-a-la-siem-en-cybersecurite/",
+                type: "featured",
+                category: "tools",
+            },
+           
+            
+        ];
+
+        // SOC Log Data
+        const socLogs = [
+            {type: "info", text: "SIEM initialized. Monitoring 15,642 endpoints."},
+            {type: "network", text: "Network baseline established. Anomaly detection active."},
+            {type: "warning", text: "Unusual login pattern detected: User A7B from region APAC."},
+            {type: "security", text: "ALERT: Multiple failed admin logins (12) from IP 203.0.113.42"},
+            {type: "info", text: "Threat intel feed updated: 347 new IOCs added."},
+            {type: "security", text: "ALERT: Data exfiltration attempt blocked from endpoint E-8812"},
+            {type: "network", text: "DDoS mitigation active. Traffic normalization in progress."},
+            {type: "info", text: "Automated playbook executed: Contained endpoint E-4521"},
+            {type: "warning", text: "Unusual PowerShell execution detected in finance department."},
+            {type: "info", text: "Vulnerability scan complete: 42 critical patches required."}
+        ];
+
+        // DOM elements
+        const articlesContainer = document.getElementById('articles-container');
+        const resourceGrid = document.getElementById('resource-grid');
+        const navButtons = document.querySelectorAll('.nav-btn');
+        const categoryLinks = document.querySelectorAll('.category-list a');
+        const recentPostLinks = document.querySelectorAll('.recent-posts a');
+        const logContainer = document.getElementById('log-container');
+        const commandDisplay = document.getElementById('command-display');
+        const siemViz = document.getElementById('siemViz');
+        const defenseGrid = document.getElementById('defenseGrid');
+        const resourcesSection = document.getElementById('resources-section');
+
+        // Initialize the blog
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load all articles initially
+            renderArticles(articles);
+            
+            // Load all resources
+            renderResources(resources);
+            
+            // Initialize SOC monitor
+            initializeSOCMonitor();
+            
+            // Create defense grid
+            createDefenseGrid();
+            
+            // Set up SIEM visualization
+            createSIEMVisualization();
+        });
+
+        // Render articles based on category
+        function renderArticles(articlesToRender) {
+            articlesContainer.innerHTML = '';
+            
+            articlesToRender.forEach(article => {
+                const articleElement = document.createElement('article');
+                articleElement.className = 'article-card';
+                articleElement.dataset.category = article.category;
+                articleElement.dataset.id = article.id;
+                
+                articleElement.innerHTML = `
+                    <div class="pixel-corner corner-tl"></div>
+                    <div class="pixel-corner corner-tr"></div>
+                    <div class="pixel-corner corner-bl"></div>
+                    <div class="pixel-corner corner-br"></div>
+                    <div class="defense-badge">DEFENSE</div>
+                    <h2>${article.title}</h2>
+                    <div class="article-meta">
+                        <span><i class="far fa-calendar"></i> ${article.date}</span>
+                        <span><i class="far fa-clock"></i> ${article.readTime}</span>
+                        <span><i class="fas fa-shield-alt"></i> ${article.category.toUpperCase()}</span>
+                    </div>
+                    <p class="article-content">${article.content}</p>
+                    <button class="read-more" data-id="${article.id}">ANALYZE THREAT >></button>
+                `;
+                
+                articlesContainer.appendChild(articleElement);
+            });
+            
+            // Add event listeners to "Read More" buttons
+            document.querySelectorAll('.read-more').forEach(button => {
+                button.addEventListener('click', function() {
+                    const articleId = parseInt(this.dataset.id);
+                    showFullArticle(articleId);
+                });
+            });
+        }
+
+        // Render resources
+        function renderResources(resourcesToRender) {
+            resourceGrid.innerHTML = '';
+            
+            resourcesToRender.forEach(resource => {
+                const resourceElement = document.createElement('div');
+                resourceElement.className = `resource-card ${resource.type === 'featured' ? 'featured' : ''}`;
+                resourceElement.dataset.category = resource.category;
+                resourceElement.dataset.id = resource.id;
+                
+                resourceElement.innerHTML = `
+                    <div class="pixel-corner corner-tl"></div>
+                    <div class="pixel-corner corner-tr"></div>
+                    <div class="pixel-corner corner-bl"></div>
+                    <div class="pixel-corner corner-br"></div>
+                    <div class="resource-icon">
+                        <i class="${resource.icon}"></i>
+                    </div>
+                    <h3 class="resource-title">${resource.title}</h3>
+                    <p class="resource-desc">${resource.description}</p>
+                    <a href="${resource.link}" target="_blank" class="resource-link">
+                        ${resource.type === 'free' ? 'DOWNLOAD FREE' : resource.type === 'premium' ? 'GET PREMIUM' : 'VISIT STORE'}
+                    </a>
+                    <div class="resource-meta">
+                        <span><i class="fas fa-download"></i> ${resource.downloads}</span>
+                        <span><i class="far fa-calendar"></i> ${resource.updated}</span>
+                    </div>
+                `;
+                
+                resourceGrid.appendChild(resourceElement);
+            });
+        }
+
+        // Show full article content
+        function showFullArticle(articleId) {
+            const article = articles.find(a => a.id === articleId);
+            if (!article) return;
+            
+            // Create modal for full article
+            const modal = document.createElement('div');
+            modal.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.95);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 1000;
+                padding: 20px;
+            `;
+            
+            modal.innerHTML = `
+                <div style="background-color: #111; border: 3px solid #0ff; max-width: 900px; width: 100%; padding: 30px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);">
+                    <div class="pixel-corner corner-tl"></div>
+                    <div class="pixel-corner corner-tr"></div>
+                    <div class="pixel-corner corner-bl"></div>
+                    <div class="pixel-corner corner-br"></div>
+                    <div style="position: absolute; top: 15px; right: 60px; background: #f0f; color: #111; padding: 5px 10px; font-family: 'Press Start 2P', cursive; font-size: 0.8rem;">THREAT INTELLIGENCE</div>
+                    <button id="close-modal" style="position: absolute; top: 15px; right: 15px; background: none; border: none; color: #f0f; font-size: 2rem; cursor: pointer; z-index: 1001;">×</button>
+                    <h2 style="color: #0ff; margin-bottom: 20px; padding-right: 120px;">${article.title}</h2>
+                    <div class="article-meta">
+                        <span><i class="far fa-calendar"></i> ${article.date}</span>
+                        <span><i class="far fa-clock"></i> ${article.readTime}</span>
+                        <span><i class="fas fa-shield-alt"></i> ${article.category.toUpperCase()}</span>
+                    </div>
+                    <div style="font-size: 1.4rem; line-height: 1.8; margin-top: 25px;">
+                        ${article.fullContent}
+                    </div>
+                    <div style="margin-top: 30px; border-top: 1px solid #333; padding-top: 20px;">
+                        <div style="background: rgba(240, 0, 240, 0.1); padding: 15px; border-left: 3px solid #f0f;">
+                            <p style="color: #0ff; font-size: 1.3rem; margin-bottom: 10px;"><i class="fas fa-lightbulb"></i> RELATED RESOURCE:</p>
+                            <p style="font-size: 1.2rem;">Check out our <a href="#resources-section" style="color: #f0f; text-decoration: none;">Security Resources section</a> for practical tools and implementations related to this topic.</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Add event listener to close button
+            document.getElementById('close-modal').addEventListener('click', function() {
+                document.body.removeChild(modal);
+            });
+            
+            // Close modal when clicking outside the content
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+            
+            // Add event listener for resource link
+            const resourceLink = modal.querySelector('a[href="#resources-section"]');
+            if (resourceLink) {
+                resourceLink.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    document.body.removeChild(modal);
+                    resourcesSection.scrollIntoView({ behavior: 'smooth' });
+                    // Highlight resources section
+                    resourcesSection.style.animation = 'none';
+                    setTimeout(() => {
+                        resourcesSection.style.boxShadow = '0 0 30px rgba(0, 255, 255, 0.5)';
+                        resourcesSection.style.transition = 'box-shadow 0.5s';
+                        
+                        setTimeout(() => {
+                            resourcesSection.style.boxShadow = '';
+                        }, 2000);
+                    }, 100);
+                });
+            }
+            
+            // Add pixel corners to modal
+            const corners = modal.querySelectorAll('.pixel-corner');
+            corners.forEach(corner => {
+                if (corner.classList.contains('corner-tl') || corner.classList.contains('corner-bl')) {
+                    corner.style.borderLeft = '3px solid #f0f';
+                }
+                if (corner.classList.contains('corner-tr') || corner.classList.contains('corner-br')) {
+                    corner.style.borderRight = '3px solid #f0f';
+                }
+                if (corner.classList.contains('corner-tl') || corner.classList.contains('corner-tr')) {
+                    corner.style.borderTop = '3px solid #f0f';
+                }
+                if (corner.classList.contains('corner-bl') || corner.classList.contains('corner-br')) {
+                    corner.style.borderBottom = '3px solid #f0f';
+                }
+            });
+        }
+
+        // Category filtering
+        navButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Update active button
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                
+                // Show/hide sections based on category
+                if (category === 'resources') {
+                    articlesContainer.style.display = 'none';
+                    resourcesSection.style.display = 'block';
+                    resourcesSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    articlesContainer.style.display = 'block';
+                    resourcesSection.style.display = 'block';
+                    
+                    // Filter articles
+                    if (category === 'all') {
+                        renderArticles(articles);
+                    } else {
+                        const filteredArticles = articles.filter(article => article.category === category);
+                        renderArticles(filteredArticles);
+                    }
+                    
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Category links in sidebar
+        categoryLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const category = this.dataset.category;
+                
+                // Update active nav button
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                document.querySelector(`.nav-btn[data-category="${category}"]`).classList.add('active');
+                
+                // Show/hide sections based on category
+                if (category === 'resources') {
+                    articlesContainer.style.display = 'none';
+                    resourcesSection.style.display = 'block';
+                    resourcesSection.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    articlesContainer.style.display = 'block';
+                    resourcesSection.style.display = 'block';
+                    
+                    // Filter articles
+                    if (category === 'all') {
+                        renderArticles(articles);
+                    } else {
+                        const filteredArticles = articles.filter(article => article.category === category);
+                        renderArticles(filteredArticles);
+                    }
+                    
+                    // Scroll to top
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Recent post links
+        recentPostLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const articleId = parseInt(this.dataset.id);
+                showFullArticle(articleId);
+            });
+        });
+
+        // Initialize SOC monitor with logs
+        function initializeSOCMonitor() {
+            // Clear existing logs
+            logContainer.innerHTML = '';
+            
+            // Add logs with staggered animation
+            socLogs.forEach((log, index) => {
+                setTimeout(() => {
+                    const logElement = document.createElement('div');
+                    logElement.className = `log-line ${log.type}`;
+                    logElement.textContent = `[${getCurrentTime()}] ${log.text}`;
+                    logContainer.appendChild(logElement);
+                    
+                    // Scroll to bottom
+                    logContainer.scrollTop = logContainer.scrollHeight;
+                    
+                    // Remove oldest log if too many
+                    if (logContainer.children.length > 8) {
+                        logContainer.removeChild(logContainer.firstChild);
+                    }
+                }, index * 2000);
+            });
+            
+            // Simulate SOC commands
+            const commands = [
+                'scan_network --thorough',
+                'check_ioc --recent',
+                'analyze_logs --last 24h',
+                'threat_hunt --hypothesis APT29',
+                'validate_defenses --all'
+            ];
+            
+            let commandIndex = 0;
+            let charIndex = 0;
+            let isDeleting = false;
+            
+            function typeCommand() {
+                const currentCommand = commands[commandIndex];
+                
+                if (!isDeleting && charIndex <= currentCommand.length) {
+                    commandDisplay.innerHTML = `${currentCommand.substring(0, charIndex)}`;
+                    charIndex++;
+                    setTimeout(typeCommand, 100);
+                } else if (isDeleting && charIndex >= 0) {
+                    commandDisplay.innerHTML = `${currentCommand.substring(0, charIndex)}`;
+                    charIndex--;
+                    setTimeout(typeCommand, 50);
+                } else {
+                    isDeleting = !isDeleting;
+                    if (!isDeleting) {
+                        commandIndex = (commandIndex + 1) % commands.length;
+                    }
+                    setTimeout(typeCommand, 1500);
+                }
+            }
+            
+            // Start typing animation
+            setTimeout(typeCommand, 1000);
+            
+            // Add new logs periodically
+            setInterval(() => {
+                const logTypes = ['info', 'warning', 'security', 'network'];
+                const logMessages = [
+                    'Network traffic nominal.',
+                    'Endpoint health check: 99.7% operational.',
+                    'Threat intel feed synchronization complete.',
+                    'User behavior analytics: No anomalies detected.',
+                    'Firewall rule audit: All rules validated.',
+                    'Backup verification: Successful.',
+                    'Vulnerability scan queued for 0200 UTC.',
+                    'SIEM storage: 67% capacity remaining.'
+                ];
+                
+                const randomType = logTypes[Math.floor(Math.random() * logTypes.length)];
+                const randomMessage = logMessages[Math.floor(Math.random() * logMessages.length)];
+                
+                const logElement = document.createElement('div');
+                logElement.className = `log-line ${randomType}`;
+                logElement.textContent = `[${getCurrentTime()}] ${randomMessage}`;
+                logContainer.appendChild(logElement);
+                
+                // Scroll to bottom
+                logContainer.scrollTop = logContainer.scrollHeight;
+                
+                // Remove oldest log if too many
+                if (logContainer.children.length > 8) {
+                    logContainer.removeChild(logContainer.firstChild);
+                }
+            }, 8000);
+        }
+
+        // Create defense grid animation
+        function createDefenseGrid() {
+            const gridSize = 50;
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            
+            // Create horizontal lines
+            for (let i = 0; i < height / gridSize; i++) {
+                const line = document.createElement('div');
+                line.className = 'grid-line horizontal';
+                line.style.top = `${i * gridSize}px`;
+                line.style.opacity = `${0.05 + Math.random() * 0.1}`;
+                defenseGrid.appendChild(line);
+            }
+            
+            // Create vertical lines
+            for (let i = 0; i < width / gridSize; i++) {
+                const line = document.createElement('div');
+                line.className = 'grid-line vertical';
+                line.style.left = `${i * gridSize}px`;
+                line.style.opacity = `${0.05 + Math.random() * 0.1}`;
+                defenseGrid.appendChild(line);
+            }
+        }
+
+        // Create SIEM visualization
+        function createSIEMVisualization() {
+            const nodes = 15;
+            const connections = 25;
+            
+            // Create nodes
+            for (let i = 0; i < nodes; i++) {
+                const node = document.createElement('div');
+                node.className = 'viz-node';
+                node.style.left = `${10 + Math.random() * 80}%`;
+                node.style.top = `${10 + Math.random() * 80}%`;
+                node.style.animation = `pulse ${2 + Math.random() * 3}s infinite`;
+                siemViz.appendChild(node);
+            }
+            
+            // Create connections
+            for (let i = 0; i < connections; i++) {
+                const connection = document.createElement('div');
+                connection.className = 'viz-connection';
+                
+                // Random positions
+                const x1 = Math.random() * 100;
+                const y1 = Math.random() * 100;
+                const x2 = Math.random() * 100;
+                const y2 = Math.random() * 100;
+                
+                // Calculate distance and angle
+                const dx = x2 - x1;
+                const dy = y2 - y1;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                connection.style.width = `${length}%`;
+                connection.style.left = `${x1}%`;
+                connection.style.top = `${y1}%`;
+                connection.style.transform = `rotate(${angle}deg)`;
+                connection.style.opacity = `${0.1 + Math.random() * 0.2}`;
+                
+                siemViz.appendChild(connection);
+            }
+            
+            // Animate nodes
+            const nodeElements = siemViz.querySelectorAll('.viz-node');
+            nodeElements.forEach(node => {
+                // Random movement
+                setInterval(() => {
+                    const currentLeft = parseFloat(node.style.left);
+                    const currentTop = parseFloat(node.style.top);
+                    
+                    const newLeft = Math.max(5, Math.min(95, currentLeft + (Math.random() - 0.5) * 10));
+                    const newTop = Math.max(5, Math.min(95, currentTop + (Math.random() - 0.5) * 10));
+                    
+                    node.style.transition = 'left 2s, top 2s';
+                    node.style.left = `${newLeft}%`;
+                    node.style.top = `${newTop}%`;
+                }, 3000);
+            });
+        }
+
+        // Helper function to get current time in HH:MM:SS format
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toTimeString().split(' ')[0];
+        }
+
+        // Add glitch effect to header on hover
+        const glitchHeader = document.querySelector('.glitch');
+        glitchHeader.addEventListener('mouseenter', function() {
+            this.style.animation = 'glitch-anim 0.3s infinite';
+        });
+        
+        glitchHeader.addEventListener('mouseleave', function() {
+            this.style.animation = 'none';
+        });
+    </script>
+</body>
+</html>
